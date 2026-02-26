@@ -431,35 +431,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, onShow
 
     Matter.Events.on(engine, 'afterUpdate', handleAfterUpdate);
 
-    const handleCollision = (event: Matter.IEventCollision<Matter.Engine>) => {
-      event.pairs.forEach((pair) => {
-        const { bodyA, bodyB } = pair;
-        
-        const checkAndBreak = (body: Matter.Body, other: Matter.Body) => {
-          const label = body.parent.label || body.label;
-          const isBottle = label === LABELS.BOTTLE_LEFT || label === LABELS.BOTTLE_MID || label === LABELS.BOTTLE_RIGHT;
-          
-          if (isBottle && other.label === LABELS.WALL) {
-            // If the bottle hits the floor/wall with enough speed, it breaks
-            if (body.speed > 2.5) {
-              const parent = body.parent;
-              // Check if the body is still in the world before removing
-              if (Matter.Composite.allBodies(engine.world).includes(parent)) {
-                spawnWater(parent.position.x, parent.position.y, engine);
-                spawnShards(parent.position.x, parent.position.y, 'rgba(200, 230, 255, 0.4)', 8, engine);
-                Matter.World.remove(engine.world, parent);
-              }
-            }
-          }
-        };
-
-        checkAndBreak(bodyA, bodyB);
-        checkAndBreak(bodyB, bodyA);
-      });
-    };
-
-    Matter.Events.on(engine, 'collisionStart', handleCollision);
-
     Matter.Events.on(mouseConstraint, 'mousedown', (event) => {
       if (isPausedRef.current) return;
 
@@ -495,13 +466,13 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, onShow
             return;
         }
 
-        const isBottle = label === LABELS.BOTTLE_LEFT || label === LABELS.BOTTLE_MID || label === LABELS.BOTTLE_RIGHT;
-        if (isBottle) {
+        if (label === LABELS.BOTTLE_RIGHT) {
+          spawnWater(parent.position.x, parent.position.y, engine);
+          spawnShards(parent.position.x, parent.position.y, 'rgba(200, 230, 255, 0.4)', 8, engine);
           Matter.World.remove(engine.world, parent);
-          return;
+        } else {
+          Matter.World.remove(engine.world, parent);
         }
-
-        Matter.World.remove(engine.world, parent);
       }
     });
 
